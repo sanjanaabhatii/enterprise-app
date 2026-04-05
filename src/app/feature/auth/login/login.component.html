@@ -1,0 +1,275 @@
+<div class="loginMain-sec">
+  <div class="left-login">
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <h1 class="logo-title">Centralize and optimize your connections with a single hub</h1>
+  </div>
+  
+  <div class="right-login">
+    <header>
+      <!-- Optional header content -->
+    </header>
+    
+    <div class="loginForm-sec">
+      <div class="formLogin-col">
+        <h1>Login Now</h1>
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          <div class="alert alert-danger" *ngIf="showError">
+            <span>{{ errorMessage }}</span>
+          </div>
+          <div class="alert alert-success" *ngIf="showSuccess">
+            <span>{{ successMessage }}</span>
+          </div>
+         
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input 
+              type="email" 
+              class="form-control" 
+              id="email" 
+              placeholder="Enter Email" 
+              formControlName="email">
+            <span 
+              class="text-danger" 
+              *ngIf="email.touched && email.invalid">
+              {{ email.errors?.['required'] ? 'Email is required' : email.errors?.['email'] ? 'Please enter a valid email address' : '' }}
+            </span>
+          </div>
+          
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input 
+              type="password" 
+              class="form-control" 
+              id="password" 
+              placeholder="Enter Password" 
+              formControlName="password">
+            <span 
+              class="text-danger" 
+              *ngIf="password.touched && password.invalid">
+              Password is required
+            </span>
+          </div>
+
+          <div class="forgot-password-link">
+            <a routerLink="/forgot-password">Forgot Password?</a>
+          </div>
+          
+          <button class="signIn-btn" type="submit" [disabled]="isLoading">
+            {{ isLoading ? 'Signing in...' : 'Sign in' }}
+          </button>
+
+          <div class="signup-link">
+            <p>Don't have an account? <a (click)="openSignupModal()" class="signup-trigger">Sign up</a></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sign Up Modal -->
+<div class="modal-overlay" *ngIf="showSignupModal" (click)="closeSignupModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Create Your Account</h2>
+      <button class="modal-close" (click)="closeSignupModal()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Alert Messages -->
+      <div class="alert alert-success" *ngIf="showSuccessAlert">
+        <div class="alert-content">
+          <svg class="alert-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span>{{ alertMessage }}</span>
+        </div>
+      </div>
+
+      <div class="alert alert-error" *ngIf="showErrorAlert">
+        <div class="alert-content">
+          <svg class="alert-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{{ alertMessage }}</span>
+        </div>
+      </div>
+
+      <!-- Sign Up Form -->
+      <form [formGroup]="signupForm" class="signup-form" (ngSubmit)="onSignupSubmit()">
+        <div class="form-row">
+          <div class="form-group half">
+            <label class="form-label">First Name <span class="required">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="firstName"
+              placeholder="First name"
+              (blur)="onFieldBlur('firstName')"
+              [class.input-error]="signupForm.get('firstName')?.touched && signupForm.get('firstName')?.invalid"
+              [disabled]="isSubmitting">
+            <span class="error-message" *ngIf="signupForm.get('firstName')?.touched && signupForm.get('firstName')?.invalid">
+              {{ signupForm.get('firstName')?.errors?.['required'] ? 'First name is required' : signupForm.get('firstName')?.errors?.['minlength'] ? 'First name must be at least 2 characters' : signupForm.get('firstName')?.errors?.['pattern'] ? 'First name can only contain letters' : '' }}
+            </span>
+          </div>
+
+          <div class="form-group half">
+            <label class="form-label">Last Name <span class="required">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="lastName"
+              placeholder="Last name"
+              (blur)="onFieldBlur('lastName')"
+              [class.input-error]="signupForm.get('lastName')?.touched && signupForm.get('lastName')?.invalid"
+              [disabled]="isSubmitting">
+            <span class="error-message" *ngIf="signupForm.get('lastName')?.touched && signupForm.get('lastName')?.invalid">
+              {{ signupForm.get('lastName')?.errors?.['required'] ? 'Last name is required' : signupForm.get('lastName')?.errors?.['minlength'] ? 'Last name must be at least 2 characters' : signupForm.get('lastName')?.errors?.['pattern'] ? 'Last name can only contain letters' : '' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address <span class="required">*</span></label>
+          <input
+            type="email"
+            class="form-control"
+            formControlName="email"
+            placeholder="email@example.com"
+            (blur)="onFieldBlur('email')"
+            [class.input-error]="signupForm.get('email')?.touched && signupForm.get('email')?.invalid"
+            [disabled]="isSubmitting">
+          <span class="error-message" *ngIf="signupForm.get('email')?.touched && signupForm.get('email')?.invalid">
+            {{ signupForm.get('email')?.errors?.['required'] ? 'Email is required' : signupForm.get('email')?.errors?.['email'] ? 'Please enter a valid email address' : '' }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number <span class="required">*</span></label>
+          <input
+            type="tel"
+            class="form-control"
+            formControlName="phoneNumber"
+            placeholder="+1 (555) 000-0000"
+            (blur)="onFieldBlur('phoneNumber')"
+            [class.input-error]="signupForm.get('phoneNumber')?.touched && signupForm.get('phoneNumber')?.invalid"
+            [disabled]="isSubmitting">
+          <span class="error-message" *ngIf="signupForm.get('phoneNumber')?.touched && signupForm.get('phoneNumber')?.invalid">
+            {{ signupForm.get('phoneNumber')?.errors?.['required'] ? 'Phone number is required' : signupForm.get('phoneNumber')?.errors?.['pattern'] ? 'Please enter a valid phone number' : '' }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Date of Birth <span class="required">*</span></label>
+          <input
+            type="date"
+            class="form-control"
+            formControlName="dateOfBirth"
+            [max]="maxDate"
+            (blur)="onFieldBlur('dateOfBirth')"
+            [class.input-error]="signupForm.get('dateOfBirth')?.touched && signupForm.get('dateOfBirth')?.invalid"
+            [disabled]="isSubmitting">
+          <span class="error-message" *ngIf="signupForm.get('dateOfBirth')?.touched && signupForm.get('dateOfBirth')?.invalid">
+            {{ signupForm.get('dateOfBirth')?.errors?.['required'] ? 'Date of birth is required' : signupForm.get('dateOfBirth')?.errors?.['futureDate'] ? 'Date of birth cannot be in the future' : signupForm.get('dateOfBirth')?.errors?.['tooYoung'] ? 'User must be at least 13 years old' : signupForm.get('dateOfBirth')?.errors?.['invalidAge'] ? 'Please enter a valid date of birth' : '' }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Role <span class="required">*</span></label>
+          <select
+            class="form-control"
+            formControlName="roleId"
+            (blur)="onFieldBlur('roleId')"
+            [class.input-error]="signupForm.get('roleId')?.touched && signupForm.get('roleId')?.invalid"
+            [disabled]="isSubmitting">
+            <option value="" disabled>Select a role</option>
+            <option *ngFor="let role of roleOptions" [value]="role.id">{{ role.name }}</option>
+          </select>
+          <span class="error-message" *ngIf="signupForm.get('roleId')?.touched && signupForm.get('roleId')?.invalid">
+            Role is required
+          </span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label class="form-label">Password <span class="required">*</span></label>
+            <div class="password-wrapper">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                class="form-control"
+                formControlName="passwordHash"
+                placeholder="Enter password"
+                (blur)="onFieldBlur('passwordHash')"
+                [class.input-error]="signupForm.get('passwordHash')?.touched && signupForm.get('passwordHash')?.invalid"
+                [disabled]="isSubmitting">
+              <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">
+                <svg *ngIf="!showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg *ngIf="showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <span class="error-message" *ngIf="signupForm.get('passwordHash')?.touched && signupForm.get('passwordHash')?.invalid">
+              {{ signupForm.get('passwordHash')?.errors?.['required'] ? 'Password is required' : signupForm.get('passwordHash')?.errors?.['minlength'] ? 'Password must be at least 8 characters' : signupForm.get('passwordHash')?.errors?.['pattern'] ? 'Password must contain uppercase, lowercase, and number' : '' }}
+            </span>
+            <span class="hint-message" *ngIf="signupForm.get('passwordHash')?.valid">Min 8 characters</span>
+          </div>
+
+          <div class="form-group half">
+            <label class="form-label">Confirm Password <span class="required">*</span></label>
+            <div class="password-wrapper">
+              <input
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                class="form-control"
+                formControlName="confirmPassword"
+                placeholder="Re-enter password"
+                (blur)="onFieldBlur('confirmPassword')"
+                [class.input-error]="(signupForm.get('confirmPassword')?.touched && signupForm.get('confirmPassword')?.invalid) || (signupForm.touched && signupForm.errors?.['passwordMismatch'])"
+                [disabled]="isSubmitting">
+              <button type="button" class="password-toggle" (click)="toggleConfirmPasswordVisibility()">
+                <svg *ngIf="!showConfirmPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg *ngIf="showConfirmPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <span class="error-message" *ngIf="signupForm.get('confirmPassword')?.touched && signupForm.get('confirmPassword')?.errors?.['required']">
+              Please confirm your password
+            </span>
+            <span class="error-message" *ngIf="signupForm.touched && signupForm.errors?.['passwordMismatch']">
+              Passwords do not match
+            </span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeSignupModal()" [disabled]="isSubmitting">
+            Cancel
+          </button>
+          <button type="submit" class="btn-submit" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">Create Account</span>
+            <span *ngIf="isSubmitting" class="loading">Creating...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

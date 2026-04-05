@@ -1,0 +1,275 @@
+<div class="dashboard-container">
+  <!-- Organization Selector -->
+  <div class="organization-selector">
+    <label for="orgSelect">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 1v6m0 6v6m5.2-13.2l-4.2 4.2m0 6l4.2 4.2M23 12h-6m-6 0H1m18.2-5.2l-4.2 4.2m0 6l4.2 4.2"></path>
+      </svg>
+      Select Organization
+    </label>
+    <select id="orgSelect" class="org-dropdown" (change)="onOrganizationChange($event)">
+      <option *ngFor="let org of organizations" [value]="org.id">{{ org.name }}</option>
+    </select>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="selectedOrganization">
+    <div class="stat-card stat-card-blue">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <p class="stat-label">Total Connections</p>
+        <h3 class="stat-value">{{ selectedOrganization.connections.length }}</h3>
+        <p class="stat-subtitle">All systems monitored</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-card-green">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <p class="stat-label">Active Status</p>
+        <h3 class="stat-value">{{ selectedOrganization.activeSims }}</h3>
+        <p class="stat-subtitle">{{ selectedOrganization.totalSims }} total SIMs</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-card-orange">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <p class="stat-label">Active Alerts</p>
+        <h3 class="stat-value">{{ selectedOrganization.alerts }}</h3>
+        <p class="stat-subtitle">Requires attention</p>
+      </div>
+    </div>
+
+    <div class="stat-card stat-card-purple">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </div>
+      <div class="stat-content">
+        <p class="stat-label">Billing Cycle</p>
+        <h3 class="stat-value">{{ selectedOrganization.billingCycle }}</h3>
+        <p class="stat-subtitle">Next: {{ selectedOrganization.nextBillingDate | date:'MMM d, y' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real-Time Updates Banner -->
+  <div class="realtime-banner" *ngIf="lastUpdated">
+    <div class="banner-content">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      </svg>
+      <span>Live Data • Last updated: {{ lastUpdated | date:'short' }}</span>
+    </div>
+    <div class="pulse-indicator"></div>
+  </div>
+
+  <!-- Dashboard Stats from Reports -->
+  <div class="report-stats-card" *ngIf="dashboardStats && dashboardStats.totalSims > 0">
+    <div class="card-header">
+      <h2 class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        Report Statistics
+      </h2>
+    </div>
+
+    <div class="stats-breakdown">
+      <div class="breakdown-item">
+        <div class="breakdown-label">Total SIMs</div>
+        <div class="breakdown-value">{{ dashboardStats.totalSims }}</div>
+      </div>
+      <div class="breakdown-item breakdown-success">
+        <div class="breakdown-label">Active</div>
+        <div class="breakdown-value">{{ dashboardStats.activeSims }}</div>
+      </div>
+      <div class="breakdown-item breakdown-warning">
+        <div class="breakdown-label">Provisioned</div>
+        <div class="breakdown-value">{{ dashboardStats.provisionedSims }}</div>
+      </div>
+      <div class="breakdown-item breakdown-danger">
+        <div class="breakdown-label">Inactive</div>
+        <div class="breakdown-value">{{ dashboardStats.inactiveSims }}</div>
+      </div>
+    </div>
+
+    <div class="stats-visual">
+      <div class="stats-bar">
+        <div class="bar-segment bar-active" 
+             [style.width.%]="getPercentage(dashboardStats.activeSims, dashboardStats.totalSims)"></div>
+        <div class="bar-segment bar-provisioned" 
+             [style.width.%]="getPercentage(dashboardStats.provisionedSims, dashboardStats.totalSims)"></div>
+        <div class="bar-segment bar-inactive" 
+             [style.width.%]="getPercentage(dashboardStats.inactiveSims, dashboardStats.totalSims)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activities Card -->
+  <div class="activities-card" *ngIf="recentActivities && recentActivities.length > 0">
+    <div class="card-header">
+      <h2 class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        Recent Activities
+      </h2>
+      <span class="activity-count">{{ recentActivities.length }} events</span>
+    </div>
+
+    <div class="activities-list">
+      <div class="activity-item" *ngFor="let activity of recentActivities">
+        <div class="activity-icon" [ngClass]="getActivityIconClass(activity.newState)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div class="activity-content">
+          <div class="activity-header">
+            <span class="activity-title">{{ activity.description }}</span>
+            <span class="activity-badge" [ngClass]="getStatusClass(activity.newState)">
+              {{ activity.newState }}
+            </span>
+          </div>
+          <div class="activity-details">
+            <span class="activity-source">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+              {{ activity.source }}
+            </span>
+            <span class="activity-time">{{ activity.date | date:'short' }}</span>
+          </div>
+          <div class="activity-type" *ngIf="activity.type">
+            <small>{{ activity.type }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Organization Details Card -->
+  <div class="detail-card" *ngIf="selectedOrganization">
+    <div class="card-header">
+      <h2 class="card-title">Organization Details</h2>
+      <span class="chip chip-primary">{{ selectedOrganization.simCompany }}</span>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span class="detail-label">SIM Company</span>
+        <span class="detail-value">{{ selectedOrganization.simCompany }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Active SIMs</span>
+        <span class="detail-value">{{ selectedOrganization.activeSims }} / {{ selectedOrganization.totalSims }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Billing Cycle</span>
+        <span class="detail-value">{{ selectedOrganization.billingCycle }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Next Billing</span>
+        <span class="detail-value">{{ selectedOrganization.nextBillingDate | date:'medium' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connections List -->
+  <div class="connections-card" *ngIf="selectedOrganization && selectedOrganization.connections.length > 0">
+    <div class="card-header">
+      <h2 class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        Active Connections
+      </h2>
+      <span class="connection-count">{{ selectedOrganization.connections.length }} connections</span>
+    </div>
+
+    <div class="connections-grid">
+      <div class="connection-card" *ngFor="let connection of selectedOrganization.connections">
+        <div class="connection-header">
+          <div class="connection-info">
+            <h3 class="connection-name">{{ connection.name }}</h3>
+            <p class="connection-product">{{ connection.product }}</p>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusClass(connection.status)">
+            <span class="status-dot"></span>
+            {{ connection.status }}
+          </span>
+        </div>
+
+        <div class="connection-stats">
+          <div class="stat-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span class="stat-text">Last activity: {{ connection.lastActivity }}</span>
+          </div>
+          
+          <div class="usage-section">
+            <div class="usage-header">
+              <span class="usage-label">Data Usage</span>
+              <span class="usage-value">{{ connection.dataUsage }} / {{ connection.totalData }}</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" 
+                   [style.width.%]="getUsagePercentage(connection.dataUsage, connection.totalData)"
+                   [class.progress-warning]="getUsagePercentage(connection.dataUsage, connection.totalData) > 70"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="connection-actions">
+          <button class="btn-action">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            View Details
+          </button>
+          <button class="btn-action">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            Manage
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,265 @@
+<div class="org-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="title-section">
+        <h1 class="page-title">Organizations</h1>
+        <p class="page-subtitle">Manage your organization accounts</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-action" (click)="loadOrganizations()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+          </svg>
+          Refresh
+        </button>
+        <button class="btn-primary" (click)="exportToCSV()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls Bar -->
+  <div class="controls-bar">
+    <div class="left-controls">
+      <!-- Can add page size selector here if needed -->
+    </div>
+
+    <div class="right-controls">
+      <div class="column-selector-wrapper">
+        <button class="btn-action" (click)="toggleColumnSelector()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+          Columns
+        </button>
+        
+        <div class="column-selector-dropdown" *ngIf="showColumnSelector">
+          <div class="dropdown-header">
+            <span>Show/Hide Columns</span>
+            <button class="close-dropdown" (click)="toggleColumnSelector()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="column-list">
+            <label *ngFor="let col of columns" class="column-item">
+              <input 
+                type="checkbox" 
+                [checked]="col.visible"
+                (change)="toggleColumn(col)">
+              <span>{{ col.label }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input 
+          type="text" 
+          class="search-input" 
+          placeholder="Search..." 
+          [(ngModel)]="searchQuery"
+          (input)="onSearch()">
+        <button class="clear-search" *ngIf="searchQuery" (click)="searchQuery = ''; onSearch()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading organizations...</p>
+  </div>
+
+  <!-- Table -->
+  <div class="table-container" *ngIf="!isLoading">
+    <table class="org-table">
+      <thead>
+        <tr>
+          <th *ngFor="let col of getVisibleColumns()">{{ col.label }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let org of paginatedData" class="table-row">
+          <td *ngFor="let col of getVisibleColumns()">
+            <ng-container *ngIf="col.key !== 'actions'">
+              {{ getCellValue(org, col.key) }}
+            </ng-container>
+            <ng-container *ngIf="col.key === 'actions'">
+              <div class="action-buttons">
+                <button class="btn-edit" (click)="openEditModal(org)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                  Edit
+                </button>
+                <button class="btn-delete" (click)="openDeleteModal(org)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  Delete
+                </button>
+              </div>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="paginatedData.length === 0">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 8v4M12 16h.01"/>
+      </svg>
+      <h3>No Organizations Found</h3>
+      <p>Try adjusting your search or filters</p>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-container" *ngIf="!isLoading && totalPages > 1">
+    <div class="pagination-info">
+      Showing {{ (currentPage - 1) * pageSize + 1 }} To {{ Math.min(currentPage * pageSize, filteredData.length) }} Of {{ filteredData.length }} Entries
+    </div>
+    
+    <div class="pagination">
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === 1"
+        (click)="onPageChange(1)">
+        First
+      </button>
+      
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === 1"
+        (click)="onPageChange(currentPage - 1)">
+        Prev
+      </button>
+
+      <button 
+        *ngFor="let page of getPaginationRange()"
+        class="pagination-btn page-number" 
+        [class.active]="page === currentPage"
+        (click)="onPageChange(page)">
+        {{ page }}
+      </button>
+
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === totalPages"
+        (click)="onPageChange(currentPage + 1)">
+        Next
+      </button>
+
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === totalPages"
+        (click)="onPageChange(totalPages)">
+        Last
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Edit Organization</h2>
+      <button class="modal-close" (click)="closeEditModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Username/Email</label>
+        <input type="email" [(ngModel)]="editForm.email" class="form-input">
+      </div>
+      
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" [(ngModel)]="editForm.name" class="form-input">
+      </div>
+      
+      <div class="form-group">
+        <label>Organisation</label>
+        <input type="text" [(ngModel)]="editForm.company_description" class="form-input">
+      </div>
+      
+      <div class="form-group">
+        <label>Role</label>
+        <input type="text" [(ngModel)]="editForm.role" class="form-input">
+      </div>
+      
+      <div class="form-group">
+        <label>Contact Phone</label>
+        <input type="tel" [(ngModel)]="editForm.contact_phone" class="form-input">
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeEditModal()">Cancel</button>
+      <button class="btn-primary" (click)="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
+  <div class="modal-content modal-delete" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Confirm Delete</h2>
+      <button class="modal-close" (click)="closeDeleteModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="delete-warning">
+  <svg width="64" height="64" viewBox="0 0 24 24" fill="none"
+       stroke="#ff4d4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="7" x2="12" y2="13"></line>
+    <circle cx="12" cy="17" r="1.2"></circle>
+  </svg>
+</div>
+
+      <p class="delete-message">
+        Are you sure you want to delete <strong>{{ selectedOrg?.name }}</strong>?
+      </p>
+      <p class="delete-submessage">This action cannot be undone.</p>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeDeleteModal()">Cancel</button>
+      <button class="btn-danger" (click)="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>

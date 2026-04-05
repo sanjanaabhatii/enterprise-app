@@ -1,0 +1,165 @@
+<section class="mainPsg-section">
+  <!-- Overlay for mobile -->
+  <div class="sidebar-overlay" 
+       *ngIf="isSidebarOpen && isMobileView" 
+       (click)="closeSidebar()"></div>
+
+  <div id="sidebar" class="sidebar" [class.open]="isSidebarOpen">
+    <div class="sidebarTop">
+      <a href="javascript:void(0)" class="sidebarlogo">
+        <div class="logo-container">
+          <div class="logo-icon">P</div>
+          <span class="logo-text">Enterprise</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="sidebarBottom">
+      <ul class="nav nav-pills">
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" routerLink="/app/layout/dashboard" (click)="onNavClick()">
+            <div class="leftNav">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              <span>Dashboard</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+
+      <hr>
+      <p class="sidebar-subtitle">Roles</p>
+      
+      <ul class="nav nav-pills">
+        <li class="nav-item navItem-dropdown" [class.active]="dropdownStates['merchant']">
+          <a href="javascript:void(0)" class="nav-link" (click)="toggleDropdown('merchant')">
+            <div class="leftNav">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span>Users</span>
+            </div>
+            <div class="rightNav">
+              <svg class="dropdown-icon" [class.rotated]="dropdownStates['merchant']" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </a>
+          <ul class="sub-droplist" *ngIf="dropdownStates['merchant']">
+            <li><a href="javascript:void(0)" routerLink="/app/layout/UserList" (click)="onNavClick()"><span>User Details</span></a></li>
+            <!-- <li><a href="javascript:void(0)" routerLink="/app/layout/createUser" (click)="onNavClick()"><span>Add User</span></a></li> -->
+          </ul> 
+        </li>
+      </ul>
+
+      <ul class="nav nav-pills">
+        <li class="nav-item navItem-dropdown" [class.active]="dropdownStates['merOperations']">
+          <a href="javascript:void(0)" class="nav-link" (click)="toggleDropdown('merOperations')">
+            <div class="leftNav">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M12 1v6m0 6v6m5.2-13.2l-4.2 4.2m0 6l4.2 4.2M23 12h-6m-6 0H1m18.2-5.2l-4.2 4.2m0 6l4.2 4.2"></path>
+              </svg>
+              <span>Organisation</span>
+            </div>
+            <div class="rightNav">
+              <svg class="dropdown-icon" [class.rotated]="dropdownStates['merOperations']" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </a>
+          <ul class="sub-droplist" *ngIf="dropdownStates['merOperations']">
+            <li><a href="javascript:void(0)" routerLink="/app/layout/OrganisationList" (click)="onNavClick()"><span>Organisation List</span></a></li>
+            <li><a href="javascript:void(0)" routerLink="/app/layout/craeteOrganisation" (click)="onNavClick()"><span>Create Organisation</span></a></li>
+          </ul>
+        </li>
+      </ul>
+
+      <hr>
+      <p class="sidebar-subtitle">Operations</p>
+
+      <ul class="nav nav-pills">
+        <li class="nav-item navItem-dropdown" [class.active]="dropdownStates['merLivePerson']">
+          <a href="javascript:void(0)" class="nav-link" (click)="toggleDropdown('merLivePerson')">
+            <div class="leftNav">
+              <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>SimCard</span>
+            </div>
+            <div class="rightNav">
+              <svg class="dropdown-icon" [class.rotated]="dropdownStates['merLivePerson']" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </a>
+          <ul class="sub-droplist" *ngIf="dropdownStates['merLivePerson']">
+            <li><a href="javascript:void(0)" routerLink="/app/layout/SimCardList" (click)="onNavClick()"><span>SimCard Details</span></a></li>
+          </ul>
+        </li>
+      </ul>
+
+      <ul class="nav nav-pills">
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" routerLink="/app/layout/reports" (click)="onNavClick()">
+            <div class="leftNav">
+              <svg class="icon_nrm" width="20" height="20" viewBox="0 0 24 24">
+                <path d="M3 4h18v4H3V4zm0 6h18v10H3V10zm2 2v6h2v-6H5zm4 0v6h10v-6H9z" fill="#555"/>
+              </svg>
+              <svg class="icon_hvr" width="20" height="20" viewBox="0 0 24 24">
+                <path d="M3 4h18v4H3V4zm0 6h18v10H3V10zm2 2v6h2v-6H5zm4 0v6h10v-6H9z" fill="#f28500"/>
+              </svg>
+              <span>Reports</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mainRight-section">
+    <header class="topHeader-bar">
+      <div class="header-left">
+        <button class="mobile-menu-btn" (click)="toggleSidebar()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <h1 class="page-title">Dashboard</h1>
+      </div>
+
+      <div class="header-right">
+        <div class="user-profile-dropdown" [class.open]="isProfileMenuOpen">
+          <button class="user-profile-btn" (click)="toggleProfileMenu()">
+            <div class="user-avatar default-avatar">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+              </svg>
+            </div>
+            <div class="user-info">
+              <span class="user-name">{{ Uname }}</span>
+              <span class="user-role">{{ typename }}</span>
+            </div>
+            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <ul class="profile-menu" *ngIf="isProfileMenuOpen">
+            <li><a class="dropdown-item" href="javascript:void(0)"><i class="fa-regular fa-user me-2"></i> <span>Profile</span></a></li>
+            <li><a class="dropdown-item" href="javascript:void(0)" routerLink="/app/layout/changepassword"><i class="fa-solid fa-key me-2"></i> <span>Change Password</span></a></li>
+            <li><a class="dropdown-item" href="javascript:void(0)" (click)="logout()" routerLink="/"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> <span>Logout</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="psgMain-container">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</section>
