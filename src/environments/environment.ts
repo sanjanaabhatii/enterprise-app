@@ -1,4 +1,4 @@
 export const environment = {
-  serverUrl: 'https://imsc-bqcbapfna8cxayby.southindia-01.azurewebsites.net/',
+  serverUrl: 'http://192.168.167.101:9091/',
   production: false,
 };
